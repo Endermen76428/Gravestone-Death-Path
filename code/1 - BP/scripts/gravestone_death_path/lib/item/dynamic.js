@@ -1,16 +1,17 @@
+import { DimensionsHash } from "../../functions/deathPath/tracking";
 export const apiItemDynamic = new class apiItemDynamic {
     transferDeathPath(player, item, lastPos) {
         const count = (r => typeof r != "number" ? 0 : r)(player.getDynamicProperty("count"));
         item.setDynamicProperty("first", (r => r > 300 ? r - 300 : 1)(count));
         item.setDynamicProperty("last", lastPos);
-        item.setDynamicProperty("lastD", player.dimension.id);
+        item.setDynamicProperty("lastD", DimensionsHash.get(player.dimension.id));
         item.setDynamicProperty("owner", Number(player.id));
         player.getDynamicPropertyIds().filter(value => value.startsWith("p:")).forEach(value => {
             item.setDynamicProperty(value, player.getDynamicProperty(value));
             player.setDynamicProperty(value, undefined);
         });
         item.setDynamicProperty(`p:${count + 1}`, { x: Math.floor(lastPos.x), y: Math.floor(lastPos.y), z: Math.floor(lastPos.z) });
-        item.setDynamicProperty(`p:${count + 1}.5`, player.dimension.id.replace("minecraft:", ""));
+        item.setDynamicProperty(`p:${count + 1}.5`, DimensionsHash.get(player.dimension.id));
         player.setDynamicProperty("count", undefined);
         return;
     }
@@ -22,7 +23,7 @@ export const apiItemDynamic = new class apiItemDynamic {
             if (typeof pos != "object")
                 break;
             const dimension = item.getDynamicProperty(`p:${i}.5`);
-            if (typeof dimension != "string")
+            if (typeof dimension != "number")
                 break;
             info.push({ pos, dimension });
         }

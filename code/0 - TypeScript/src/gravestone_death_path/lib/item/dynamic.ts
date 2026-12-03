@@ -1,4 +1,5 @@
 import { world, ItemStack, Player, Vector3 } from "@minecraft/server"
+import { DimensionsHash } from "../../functions/deathPath/tracking"
 
 export const apiItemDynamic = new class apiItemDynamic {
   transferDeathPath(player: Player, item: ItemStack, lastPos: Vector3): void {
@@ -7,7 +8,7 @@ export const apiItemDynamic = new class apiItemDynamic {
     // Get the index of the oldest location to be easier to make some math later
     item.setDynamicProperty("first", (r => r > 300 ? r -300 : 1)(count))
     item.setDynamicProperty("last", lastPos)
-    item.setDynamicProperty("lastD", player.dimension.id)
+    item.setDynamicProperty("lastD", DimensionsHash.get(player.dimension.id))
     item.setDynamicProperty("owner", Number(player.id))
 
     // Trasnfer all locations to item
@@ -18,7 +19,7 @@ export const apiItemDynamic = new class apiItemDynamic {
 
     // Save the last location before the death
     item.setDynamicProperty(`p:${count +1}`, {x: Math.floor(lastPos.x), y: Math.floor(lastPos.y), z: Math.floor(lastPos.z)})
-    item.setDynamicProperty(`p:${count +1}.5`, player.dimension.id.replace("minecraft:", ""))
+    item.setDynamicProperty(`p:${count +1}.5`, DimensionsHash.get(player.dimension.id))
 
     // Reset the tracking system
     player.setDynamicProperty("count", undefined)
@@ -35,7 +36,7 @@ export const apiItemDynamic = new class apiItemDynamic {
       if(typeof pos != "object") break
 
       const dimension = item.getDynamicProperty(`p:${i}.5`)
-      if(typeof dimension != "string") break
+      if(typeof dimension != "number") break
 
       info.push({pos, dimension})
     }
@@ -50,5 +51,5 @@ export const apiItemDynamic = new class apiItemDynamic {
 
 export interface DeathPathPoint {
   pos: Vector3,
-  dimension: string
+  dimension: number
 }

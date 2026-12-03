@@ -1,17 +1,15 @@
-import { apiDeathKnowledge, apiDeathKnowledgeXp, maxDeathKnowledgeXp } from "../../lib/player/deathKnowledge";
 import { EntityComponentTypes, EquipmentSlot } from "@minecraft/server";
 import { apiScoreboard } from "../../../0-lib/math/scoreboard";
 import { cacheDeathPathBykey } from "../deathPath/locator";
 import { apiConfigAdmin } from "../../lib/configAdmin";
 import { apiWarn } from "../../../0-lib/player/warn";
 import { apiConfig } from "../../lib/player/config";
-import { apiTimer } from "../../lib/player/timer";
 import { equippableSlotsIds } from "./saveItens";
 export function collectGravestone(block, player) {
     const gravestoneEntity = block.dimension.getEntities({ type: "gravestone_death_path:gravestone_entity", location: block.bottomCenter(), maxDistance: 0.5, closest: 1 })[0];
     if (!gravestoneEntity) {
         block.setPermutation(block.permutation.withState("gravestone_death_path:breakable", true));
-        return apiWarn.notify(player, "block.warn.gravestone_death_path:gravestone.already_collected", { sound: "warn.gravestone_death_path:pop" });
+        return apiWarn.notify(player, "block.warn.gravestone_death_path:gravestone.already_collected", { sound: "warn.ender_addon_pack:pop" });
     }
     const playerEquip = player.getComponent(EntityComponentTypes.Equippable);
     const playerInv = player.getComponent(EntityComponentTypes.Inventory)?.container;
@@ -20,13 +18,21 @@ export function collectGravestone(block, player) {
         return;
     const item = playerEquip.getEquipment(EquipmentSlot.Mainhand);
     if (apiConfigAdmin.get("needKey")) {
-        if (!item?.hasTag("gravestone_death_path:gravestone_key"))
-            return apiWarn.notify(player, "block.warn.gravestone_death_path:collect.key.need_key", { sound: "warn.gravestone_death_path:bass" });
+        if (item?.hasTag("gravestone_death_path:gravestone_key") != true)
+            return apiWarn.notify(player, "block.warn.gravestone_death_path:collect.key.need_key", { sound: "warn.ender_addon_pack:bass" });
         const pos = (r => typeof r != "object" ? undefined : r)(item.getDynamicProperty("last"));
         if (!pos)
-            return apiWarn.notify(player, "item.warn.gravestone_death_path:key.corrupted", { sound: "warn.gravestone_death_path:break" });
+            return apiWarn.notify(player, "item.warn.gravestone_death_path:key.corrupted", { sound: "warn.ender_addon_pack:break" });
         if (block.x != pos.x || block.y != pos.y || block.z != pos.z)
-            return apiWarn.notify(player, "block.warn.gravestone_death_path:collect.key.other_gravestone", { sound: "warn.gravestone_death_path:bass" });
+            return apiWarn.notify(player, "block.warn.gravestone_death_path:collect.key.other_gravestone", { sound: "warn.ender_addon_pack:bass" });
+        playerEquip.setEquipment(EquipmentSlot.Mainhand, undefined);
+    }
+    else if (item?.hasTag("gravestone_death_path:gravestone_key") == true) {
+        const pos = (r => typeof r != "object" ? undefined : r)(item.getDynamicProperty("last"));
+        if (!pos)
+            return apiWarn.notify(player, "item.warn.gravestone_death_path:key.corrupted", { sound: "warn.ender_addon_pack:break" });
+        if (block.x != pos.x || block.y != pos.y || block.z != pos.z)
+            return apiWarn.notify(player, "block.warn.gravestone_death_path:collect.key.other_gravestone", { sound: "warn.ender_addon_pack:bass" });
         playerEquip.setEquipment(EquipmentSlot.Mainhand, undefined);
     }
     if (item) {
@@ -38,12 +44,6 @@ export function collectGravestone(block, player) {
                 cacheDeathPathBykey.delete(key);
         }
     }
-    const currentDeathKnowledgeXp = apiDeathKnowledge.get(player, "xp");
-    if (currentDeathKnowledgeXp < maxDeathKnowledgeXp)
-        if (apiTimer.checkCooldown(player, "timer:death_knowledge").finished) {
-            apiTimer.setCooldown(player, "timer:death_knowledge", 300);
-            apiDeathKnowledgeXp.increaseXp(player, 1);
-        }
     for (let i = 0; i < playerInv.size; i++)
         gravestoneInv.swapItems(i, i, playerInv);
     equippableSlotsIds.forEach((slot, i) => {

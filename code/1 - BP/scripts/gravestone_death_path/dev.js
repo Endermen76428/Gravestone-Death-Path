@@ -6,14 +6,10 @@ world.afterEvents.itemUse.subscribe(({ itemStack: item, source: entity }) => {
     if (item.typeId == "minecraft:netherite_shovel") {
     }
     if (item.typeId == "minecraft:stick") {
-        player.getDynamicPropertyIds().filter(value => value.startsWith("p:")).forEach(value => player.setDynamicProperty(value, undefined));
-        world.sendMessage(`Clear Dynamics`);
-        player.setDynamicProperty("count", undefined);
+        console.warn(37786869 % 100);
     }
     if (item.typeId == "minecraft:spyglass") {
         console.warn(JSON.stringify(player.getDynamicPropertyIds().filter(value => value.startsWith("p:") && !value.endsWith(".5")).sort((a, b) => Number(a.replace("p:", "")) - Number(b.replace("p:", "")))));
         console.warn(player.getDynamicPropertyTotalByteCount());
-    }
-    if (item.typeId == "minecraft:golden_carrot") {
     }
 });

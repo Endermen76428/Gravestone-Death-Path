@@ -1,4 +1,4 @@
-import { world, Player } from "@minecraft/server"
+import { Player } from "@minecraft/server"
 
 const cachePlayerConfig = new Map<string, Config>()
 

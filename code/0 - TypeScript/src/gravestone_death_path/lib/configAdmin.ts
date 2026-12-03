@@ -18,10 +18,12 @@ export const apiConfigAdmin = new class ApiConfigAdmin {
   getAll(): ConfigAdmin { return cacheAdminConfig }
 
   update(rawInfo: (string | number | boolean | undefined)[]): void {
-    const [ teleport, needKey, _ ] = rawInfo
+    const [ teleportR, needKeyR, _ ] = rawInfo
+    const teleport = (r => typeof r == "boolean" ? r : cacheAdminConfig.teleport)(teleportR)
+    const needKey = (r => typeof r == "boolean" ? r : cacheAdminConfig.needKey)(needKeyR)
     this.save({
-      teleport: (r => typeof r == "boolean" ? r : cacheAdminConfig.teleport)(teleport),
-      needKey: (r => typeof r == "boolean" ? r : cacheAdminConfig.needKey)(needKey)
+      teleport,
+      needKey
     })
   }
 
