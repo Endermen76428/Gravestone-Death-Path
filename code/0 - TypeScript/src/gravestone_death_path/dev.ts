@@ -7,7 +7,6 @@ world.afterEvents.itemUse.subscribe(({itemStack: item, source: entity}) => {
   if(item.typeId == "minecraft:netherite_shovel"){
   }
   if(item.typeId == "minecraft:stick"){
-    console.warn(37786869 % 100)
     // const name = player.nameTag
     // const name = "Mano White"
     // const letters = name.length > 16 ? name.slice(0, 16).split(" ", 1)[0]?.split("") : name.split("")

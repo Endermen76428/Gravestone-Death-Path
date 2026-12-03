@@ -152,19 +152,19 @@ system.run(() => {
   }
 })
 
-system.runInterval(() => {
-  const player = world.getPlayers({name: "Endermen76428"})[0]
-  if(player == undefined) return
+// system.runInterval(() => {
+//   const player = world.getPlayers({name: "Endermen76428"})[0]
+//   if(player == undefined) return
 
-  const infos = apiTracking.get(player)
-  const entries = infos.entries()
-  // world.sendMessage(`${infos.size}`)
-  for(let i = 0, len = infos.size; i < len; i++){
-    const info = entries.next().value
-    if(info == undefined) continue
+//   const infos = apiTracking.get(player)
+//   const entries = infos.entries()
+//   // world.sendMessage(`${infos.size}`)
+//   for(let i = 0, len = infos.size; i < len; i++){
+//     const info = entries.next().value
+//     if(info == undefined) continue
 
-    try {
-      player.dimension.spawnParticle("minecraft:basic_flame_particle", {x: info[1].pos.x + 0.5, y: info[1].pos.y + 0.5, z: info[1].pos.z + 0.5})
-    } catch {}
-  }
-}, 20)
+//     try {
+//       player.dimension.spawnParticle("minecraft:basic_flame_particle", {x: info[1].pos.x + 0.5, y: info[1].pos.y + 0.5, z: info[1].pos.z + 0.5})
+//     } catch {}
+//   }
+// }, 20)

@@ -23,7 +23,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: player, damageSource }) => 
     gravestoneEntity.setProperty("gravestone_death_path:xp", player.getTotalXp() * 0.25);
     player.resetLevel();
     const name = player.nameTag;
-    const letters = name.length > 18 ? name.slice(0, 16).trim().split(" ", 1)[0]?.split("") : name.trim().split("");
+    const letters = name.length > 16 ? name.slice(0, 16).trim().split(" ", 1)[0]?.split("") : name.trim().split("");
     if (letters == undefined || letters.length < 1)
         return;
     for (let i = 0, len = Math.min(6, Math.floor(letters.length / 3) + 1); i < len; i++) {
@@ -37,6 +37,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: player, damageSource }) => 
         gravestoneEntity.setProperty(`gravestone_death_path:line1_${i + 1}`, num);
     }
     gravestoneEntity.setProperty("gravestone_death_path:letter_amount", letters.length);
+    gravestoneEntity.setRotation({ x: 0, y: (Math.floor((player.getRotation().y + 225) / 90) % 4) * 90 });
     apiWarn.notify(player, { "rawtext": [{ "translate": "dimension.gravestone_death_path:die1", with: [`§cx: ${Math.floor(player.location.x)}, §by: ${Math.floor(player.location.y)}, §az: ${Math.floor(player.location.z)}§r`] }, { "translate": `dimension.gravestone_death_path:${player.dimension.id.replace("minecraft:", "")}` }, { "translate": "dimension.gravestone_death_path:die2" }] });
     apiScoreboard.setScore(`gravestone_death_path:${player.id}`, `${block.x},${block.y},${block.z}`, 0);
     player.setDynamicProperty("lastDeath", block.location);
