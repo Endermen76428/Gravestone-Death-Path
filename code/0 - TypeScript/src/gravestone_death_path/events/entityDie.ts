@@ -4,6 +4,7 @@ import { gravestoneSaveItens } from "../functions/gravestone/saveItens"
 import { apiScoreboard } from "../../0-lib/math/scoreboard"
 import { apiItemDynamic } from "../lib/item/dynamic"
 import { apiWarn } from "../../0-lib/player/warn"
+import { apiConfigAdmin } from "../lib/configAdmin"
 
 world.afterEvents.entityDie.subscribe(({deadEntity: player, damageSource}) => {
   if(player.typeId != "minecraft:player" || !(player instanceof Player)) return
@@ -30,7 +31,7 @@ world.afterEvents.entityDie.subscribe(({deadEntity: player, damageSource}) => {
 
   // Save the Xp on the Gravestone
   // gravestoneEntity.setProperty("gravestone_death_path:xp", player.getTotalXp() * (apiDeathKnowledge.get(player, "upXp") * 0.1))
-  gravestoneEntity.setProperty("gravestone_death_path:xp", player.getTotalXp() * 0.25)
+  gravestoneEntity.setProperty("gravestone_death_path:xp", Math.floor(player.getTotalXp() * (apiConfigAdmin.get("xp") /100)))
   player.resetLevel()
 
   const name = player.nameTag
@@ -60,12 +61,7 @@ world.afterEvents.entityDie.subscribe(({deadEntity: player, damageSource}) => {
   player.setDynamicProperty("lastDeath", block.location)
 
   // Give the key to player to locate the gravestone
-  const random = Math.random()
-  // const tpChance = (apiDeathKnowledge.get(player, "upTpKey") * 0.1)
-  const tpChance = 0.05
-  const keyId = random < tpChance ? "gravestone_death_path:gravestone_key_tp" : "gravestone_death_path:gravestone_key"
-
-  const key = new ItemStack(keyId)
+  const key = new ItemStack("gravestone_death_path:gravestone_key")
   key.setLore([`§7Death ${deathCounter}: §cx: ${block.x}, §by: ${block.y}, §az: ${block.z}§r`])
   apiItemDynamic.transferDeathPath(player, key, block.location)
 

@@ -2,6 +2,7 @@ import { DimensionTypes, Player, system, Vector3, world } from "@minecraft/serve
 import { removeFromGlobalLoop } from "../../../1-bacs/globalLoop"
 import { DeathPathPoint } from "../../lib/item/dynamic"
 import { apiConfig } from "../../lib/player/config"
+import { apiConfigAdmin } from "../../lib/configAdmin"
 
 const cacheLastPos = new Map<string, Vector3>() // Player Id > Last Position
 const cacheTrackingLocations = new Map<string, Map<number, DeathPathPoint>>() // Player Id > Point Index > DeathPoint
@@ -26,6 +27,8 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
       return
     }
 
+    const slicePath = apiConfigAdmin.get("slice")
+
     for(let i = 0, len = this.players.length; i < len; i++){
       const player = this.players[i]
       if(player == undefined) continue
@@ -37,7 +40,7 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
 
       const count = (r => typeof r != "number" ? 0 : r)(player.getDynamicProperty("count"))
 
-      if(hasClosePoint(player, count)) continue
+      if(hasClosePoint(player, count, slicePath)) continue
 
       cacheLastPos.set(player.id, player.location)
       apiTracking.savePoint(player, count +1)
@@ -50,14 +53,19 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
     executedTimes++
     if(executedTimes >= 5) this.loadPlayers()
   }
+
+  disable(): void {
+    executedTimes = 0
+    this.players = []
+  }
 }
 
-function hasClosePoint(player: Player, currentIndex: number): boolean {
+function hasClosePoint(player: Player, currentIndex: number, sliceAmount: number): boolean {
   let removeFromIndex = currentIndex
   let lastPos: Vector3 | undefined = undefined
   const cache = apiTracking.get(player)
 
-  for(let i = 0; i < apiConfig.get(player, "pathCheck"); i++){
+  for(let i = 0; i < sliceAmount; i++){
     const { pos } = cache.get(currentIndex -i) ?? {}
     if(!pos) break
 
@@ -141,11 +149,6 @@ system.run(() => {
   for(let i = 0, len = dimensions.length; i < len; i++){
     const dimension = dimensions[i]?.typeId
     if(dimension == undefined) continue
-
-    // let hash = 5381
-    // for (let i2 = 0, len2 = dimension.length; i2 < len2; i2++) {
-    //   hash = Math.imul(hash, 33) ^ dimension.charCodeAt(i2)
-    // }
 
     DimensionsHash.set(dimension, i)
     HashDimensions.set(i, dimension)

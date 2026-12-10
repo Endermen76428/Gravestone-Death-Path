@@ -4,6 +4,7 @@ import { gravestoneSaveItens } from "../functions/gravestone/saveItens";
 import { apiScoreboard } from "../../0-lib/math/scoreboard";
 import { apiItemDynamic } from "../lib/item/dynamic";
 import { apiWarn } from "../../0-lib/player/warn";
+import { apiConfigAdmin } from "../lib/configAdmin";
 world.afterEvents.entityDie.subscribe(({ deadEntity: player, damageSource }) => {
     if (player.typeId != "minecraft:player" || !(player instanceof Player))
         return;
@@ -20,7 +21,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: player, damageSource }) => 
     if (!gravestoneInventory)
         return;
     playerItems.forEach(({ slot, item }) => gravestoneInventory.setItem(slot, item));
-    gravestoneEntity.setProperty("gravestone_death_path:xp", player.getTotalXp() * 0.25);
+    gravestoneEntity.setProperty("gravestone_death_path:xp", Math.floor(player.getTotalXp() * (apiConfigAdmin.get("xp") / 100)));
     player.resetLevel();
     const name = player.nameTag;
     const letters = name.length > 16 ? name.slice(0, 16).trim().split(" ", 1)[0]?.split("") : name.trim().split("");
@@ -41,10 +42,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: player, damageSource }) => 
     apiWarn.notify(player, { "rawtext": [{ "translate": "dimension.gravestone_death_path:die1", with: [`§cx: ${Math.floor(player.location.x)}, §by: ${Math.floor(player.location.y)}, §az: ${Math.floor(player.location.z)}§r`] }, { "translate": `dimension.gravestone_death_path:${player.dimension.id.replace("minecraft:", "")}` }, { "translate": "dimension.gravestone_death_path:die2" }] });
     apiScoreboard.setScore(`gravestone_death_path:${player.id}`, `${block.x},${block.y},${block.z}`, 0);
     player.setDynamicProperty("lastDeath", block.location);
-    const random = Math.random();
-    const tpChance = 0.05;
-    const keyId = random < tpChance ? "gravestone_death_path:gravestone_key_tp" : "gravestone_death_path:gravestone_key";
-    const key = new ItemStack(keyId);
+    const key = new ItemStack("gravestone_death_path:gravestone_key");
     key.setLore([`§7Death ${deathCounter}: §cx: ${block.x}, §by: ${block.y}, §az: ${block.z}§r`]);
     apiItemDynamic.transferDeathPath(player, key, block.location);
     const returnedKey = player.getComponent(EntityComponentTypes.Inventory)?.container.addItem(key);

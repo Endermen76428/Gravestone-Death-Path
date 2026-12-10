@@ -1,6 +1,6 @@
 import { DimensionTypes, system, world } from "@minecraft/server";
 import { removeFromGlobalLoop } from "../../../1-bacs/globalLoop";
-import { apiConfig } from "../../lib/player/config";
+import { apiConfigAdmin } from "../../lib/configAdmin";
 const cacheLastPos = new Map();
 const cacheTrackingLocations = new Map();
 export const DimensionsHash = new Map();
@@ -21,6 +21,7 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
             removeFromGlobalLoop("gravestonePathTracker");
             return;
         }
+        const slicePath = apiConfigAdmin.get("slice");
         for (let i = 0, len = this.players.length; i < len; i++) {
             const player = this.players[i];
             if (player == undefined)
@@ -31,7 +32,7 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
             if (disX * disX + disY * disY + disZ * disZ < maxDistance)
                 continue;
             const count = (r => typeof r != "number" ? 0 : r)(player.getDynamicProperty("count"));
-            if (hasClosePoint(player, count))
+            if (hasClosePoint(player, count, slicePath))
                 continue;
             cacheLastPos.set(player.id, player.location);
             apiTracking.savePoint(player, count + 1);
@@ -42,12 +43,16 @@ export const gravestoneFuncPathTracker = new class GravestoneFuncPathTracker {
         if (executedTimes >= 5)
             this.loadPlayers();
     }
+    disable() {
+        executedTimes = 0;
+        this.players = [];
+    }
 };
-function hasClosePoint(player, currentIndex) {
+function hasClosePoint(player, currentIndex, sliceAmount) {
     let removeFromIndex = currentIndex;
     let lastPos = undefined;
     const cache = apiTracking.get(player);
-    for (let i = 0; i < apiConfig.get(player, "pathCheck"); i++) {
+    for (let i = 0; i < sliceAmount; i++) {
         const { pos } = cache.get(currentIndex - i) ?? {};
         if (!pos)
             break;

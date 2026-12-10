@@ -6,7 +6,6 @@ import { deathPathLocator } from "../functions/deathPath/locator"
 import { teleportToGravestone } from "../functions/key/teleport"
 import { apiScoreboard } from "../../0-lib/math/scoreboard"
 import { addToGlobalLoop } from "../../1-bacs/globalLoop"
-import { showKeyPanel } from "../functions/key/keyPanel"
 import { apiConfigAdmin } from "../lib/configAdmin"
 import { apiWarn } from "../../0-lib/player/warn"
 import { apiConfig } from "../lib/player/config"
@@ -29,7 +28,6 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry: customB, itemCom
       if(keyOwner != Number(player.id)) return apiWarn.notify(player, "item.warn.gravestone_death_path:key.invalid_owner", {sound: "warn.ender_addon_pack:bass"})
 
       if(player.isSneaking) return
-
       if(!apiTimer.checkCooldown(player, "timer:key").finished && !player.hasTag("dev")) return
       apiTimer.setCooldown(player, "timer:key", 5)
 
@@ -44,12 +42,16 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry: customB, itemCom
           return
         }
 
-        if(!item) return
-
-        if(item.typeId == "gravestone_death_path:gravestone_key") return showKeyPanel(player)
-
-        return teleportToGravestone(player, item)
+        item?.typeId == "gravestone_death_path:gravestone_key_tp" && teleportToGravestone(player, item)
       })
+    }
+  })
+  customI.registerCustomComponent("gravestone_death_path:gravestone_key_tp", {
+    onUseOn({source: player, itemStack: item}){
+      item && player instanceof Player && teleportToGravestone(player, item)
+    }, // Só pra ter a animação de interagir com blocos
+    onUse({source: player, itemStack: item}){
+      item && teleportToGravestone(player, item)
     }
   })
 
@@ -57,9 +59,11 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry: customB, itemCom
     onPlayerInteract: ({block, player}) => {
       if(!player || !player.isValid) return
 
-      const blockId = `${block.x},${block.y},${block.z}`
-      const score = apiScoreboard.getObj(`gravestone_death_path:${player.id}`)
-      if(!score.hasParticipant(blockId)) return apiWarn.notify(player, "block.warn.gravestone_death_path:gravestone.collect.other_owner", {sound: "warn.ender_addon_pack:bass"})
+      if(apiConfigAdmin.get("owner") == true){
+        const blockId = `${block.x},${block.y},${block.z}`
+        const score = apiScoreboard.getObj(`gravestone_death_path:${player.id}`)
+        if(!score.hasParticipant(blockId)) return apiWarn.notify(player, "block.warn.gravestone_death_path:gravestone.collect.other_owner", {sound: "warn.ender_addon_pack:bass"})
+      }
 
       collectGravestone(block, player)
     }
@@ -90,11 +94,15 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry: customB, itemCom
 // Load Cache on /reload
 system.run(() => {
   apiConfigAdmin.load()
-  addToGlobalLoop("gravestonePathTracker")
-  gravestoneFuncPathTracker.loadPlayers()
+
+  const pathEnabled = apiConfigAdmin.get("path") == false
+  if(pathEnabled){
+    addToGlobalLoop("gravestonePathTracker")
+    gravestoneFuncPathTracker.loadPlayers()
+  }
 
   world.getAllPlayers().forEach(player => {
     apiConfig.load(player)
-    apiTracking.load(player)
+    pathEnabled && apiTracking.load(player)
   })
 })

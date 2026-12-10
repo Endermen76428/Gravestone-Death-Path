@@ -6,8 +6,7 @@ export const apiConfig = new class ApiConfig {
             return this.save(player, defaultConfig);
         cachePlayerConfig.set(player.id, {
             dropGrave: (r => typeof r == "boolean" ? r : defaultConfig.dropGrave)(rawInfo.dropGrave),
-            pathType: (r => typeof r == "number" ? r : defaultConfig.pathType)(rawInfo.pathType),
-            pathCheck: (r => typeof r == "number" ? r : defaultConfig.pathCheck)(rawInfo.pathCheck)
+            pathType: (r => typeof r == "number" ? r : defaultConfig.pathType)(rawInfo.pathType)
         });
     }
     get(player, config) {
@@ -18,11 +17,10 @@ export const apiConfig = new class ApiConfig {
         return cachePlayerConfig.get(player.id) ?? defaultConfig;
     }
     update(player, rawInfo) {
-        const [dropGrave, pathType, pathCheck] = rawInfo;
+        const [dropGrave, pathType] = rawInfo;
         this.save(player, {
             dropGrave: (r => typeof r == "boolean" ? r : defaultConfig.dropGrave)(dropGrave),
-            pathType: (r => typeof r == "number" ? r : defaultConfig.pathType)(pathType),
-            pathCheck: (r => typeof r == "number" ? r : defaultConfig.pathCheck)(pathCheck)
+            pathType: (r => typeof r == "number" ? r : defaultConfig.pathType)(pathType)
         });
     }
     save(player, config) {
@@ -32,6 +30,5 @@ export const apiConfig = new class ApiConfig {
 };
 const defaultConfig = {
     dropGrave: true,
-    pathType: 1,
-    pathCheck: 10
+    pathType: 1
 };

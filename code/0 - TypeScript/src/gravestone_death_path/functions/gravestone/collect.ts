@@ -8,7 +8,7 @@ import { equippableSlotsIds } from "./saveItens"
 
 export function collectGravestone(block: Block, player: Player): void {
   const gravestoneEntity = block.dimension.getEntities({type: "gravestone_death_path:gravestone_entity", location: block.bottomCenter(), maxDistance: 0.5, closest: 1})[0]
-  if(!gravestoneEntity){
+  if(gravestoneEntity == undefined){
     block.setPermutation(block.permutation.withState("gravestone_death_path:breakable", true))
     return apiWarn.notify(player, "block.warn.gravestone_death_path:gravestone.already_collected", {sound: "warn.ender_addon_pack:pop"})
   }
@@ -48,7 +48,19 @@ export function collectGravestone(block: Block, player: Player): void {
   }
 
   // Transfer the old items to the same slots before de death
-  for(let i = 0; i < playerInv.size; i++) gravestoneInv.swapItems(i, i, playerInv)
+  for(let i = 0; i < playerInv.size; i++){
+    const graveI = gravestoneInv.getItem(i)
+    const playerI = playerInv.getItem(i)
+
+    if(playerI != undefined && graveI != undefined){
+      gravestoneInv.setItem(i, playerI)
+    }
+    if(graveI != undefined){
+      playerInv.setItem(i, graveI)
+      playerI == undefined && gravestoneInv.setItem(i, undefined)
+    }
+  }
+
   equippableSlotsIds.forEach((slot, i) => {
     const graveItem = gravestoneInv.getItem(i +95)
     if(graveItem){
@@ -56,33 +68,22 @@ export function collectGravestone(block: Block, player: Player): void {
       playerEquip.setEquipment(slot, graveItem)
 
       if(playerItem){
+        // Item Swapping
         gravestoneInv.setItem(i +95, playerItem)
       } else { gravestoneInv.setItem(i +95, undefined) }
     }
   })
 
   // Return the items that were replaced with the gravestone items
-  let emptySlots = playerInv.emptySlotsCount
   for(let i = 0; i < gravestoneInv.size; i++){
     const item = gravestoneInv.getItem(i)
-    if(item){
-      if(emptySlots != 0){
-        if(item){
-          playerInv.addItem(item)
-          gravestoneInv.setItem(i, undefined)
-          emptySlots -= 1
-        }
-      } else {
-        // If have no more space on the player's inventory drop all remaining items from the gravestone inventory
-        player.dimension.spawnItem(item, block.center())
-      }
-    }
-  }
+    if(item == undefined) continue
 
-  // If any item remined it will drop them
-  for(let i = 0; i < gravestoneInv.size; i++){
-    const item = gravestoneInv.getItem(i)
-    item && player.dimension.spawnItem(item, block.center())
+    const returned = playerInv.addItem(item)
+    if(returned == undefined) continue
+
+    // Se o jogo não consegue adicionar o item ao inventario o addItem retorna o proprio item, permitindo eu dar spawn nele
+    player.dimension.spawnItem(item, block.center())
   }
 
   // Transfer Xp to player

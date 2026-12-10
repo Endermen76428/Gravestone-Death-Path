@@ -1,5 +1,6 @@
 import { world, ItemStack, Player, Vector3 } from "@minecraft/server"
 import { DimensionsHash } from "../../functions/deathPath/tracking"
+import { apiConfigAdmin } from "../configAdmin"
 
 export const apiItemDynamic = new class apiItemDynamic {
   transferDeathPath(player: Player, item: ItemStack, lastPos: Vector3): void {
@@ -11,20 +12,35 @@ export const apiItemDynamic = new class apiItemDynamic {
     item.setDynamicProperty("lastD", DimensionsHash.get(player.dimension.id))
     item.setDynamicProperty("owner", Number(player.id))
 
-    // Trasnfer all locations to item
-    player.getDynamicPropertyIds().filter(value => value.startsWith("p:")).forEach(value => {
-      item.setDynamicProperty(value, player.getDynamicProperty(value))
-      player.setDynamicProperty(value, undefined)
-    })
+    const ids = player.getDynamicPropertyIds()
 
-    // Save the last location before the death
-    item.setDynamicProperty(`p:${count +1}`, {x: Math.floor(lastPos.x), y: Math.floor(lastPos.y), z: Math.floor(lastPos.z)})
-    item.setDynamicProperty(`p:${count +1}.5`, DimensionsHash.get(player.dimension.id))
+    if(apiConfigAdmin.get("path") == false){
+      // Trasnfer all locations to item
+      for(let i = 0, len = ids.length; i < len; i++){
+        const id = ids[i]
+        if(id == undefined) continue
+        if(id.startsWith("p:") == false) continue
+
+        item.setDynamicProperty(id, player.getDynamicProperty(id))
+        player.setDynamicProperty(id, undefined)
+      }
+
+      // Save the last location before the death
+      item.setDynamicProperty(`p:${count +1}`, {x: Math.floor(lastPos.x), y: Math.floor(lastPos.y), z: Math.floor(lastPos.z)})
+      item.setDynamicProperty(`p:${count +1}.5`, DimensionsHash.get(player.dimension.id))
+    } else {
+      // Apaga qualquer ponto que tenha restado no jogador, para caso ele possua algo depois que a config for ativada
+      for(let i = 0, len = ids.length; i < len; i++){
+        const id = ids[i]
+        if(id == undefined) continue
+        if(id.startsWith("p:") == false) continue
+
+        player.setDynamicProperty(id, undefined)
+      }
+    }
 
     // Reset the tracking system
     player.setDynamicProperty("count", undefined)
-
-    return
   }
 
   getDeathPath(item: ItemStack): DeathPathPoint[] {

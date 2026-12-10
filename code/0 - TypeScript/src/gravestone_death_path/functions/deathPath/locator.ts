@@ -10,7 +10,7 @@ let pointMapIndex = 0
 const animationStep = 10
 const maxDistance = 5 * 5
 // Smooth
-const segments = 10
+const segments = 7
 const invertSegments = 1 / segments
 
 export const deathPathLocator = new class DeathPathLocator {
@@ -23,15 +23,14 @@ export const deathPathLocator = new class DeathPathLocator {
 
     if(points.length < 1) return
 
-    const blockCenter = block.bottomCenter()
-    const blockUp = {x: blockCenter.x, y: blockCenter.y +1, z: blockCenter.z}
-    const index = this.getClosestPoint(dimensionId, blockCenter, points)
+    const blockUp = {x: block.x, y: block.y +1, z: block.z}
+    const index = this.getClosestPoint(dimensionId, block, points)
 
     const startPoint: DeathPathPoint | undefined = (() => {
       const info = points[index] ?? undefined
       if(!info) return undefined
 
-      const disX = info.pos.x - blockCenter.x, disY = info.pos.y - blockCenter.y, disZ = info.pos.z - blockCenter.z
+      const disX = info.pos.x - block.x, disY = info.pos.y - block.y, disZ = info.pos.z - block.z
       // console.warn("Distance:", disX * disX + disY * disY + disZ * disZ, "| Max:", maxDistance)
       if(disX * disX + disY * disY + disZ * disZ < maxDistance) return undefined
       const dimension = DimensionsHash.get(block.dimension.id)
@@ -39,9 +38,6 @@ export const deathPathLocator = new class DeathPathLocator {
 
       return {pos: blockUp, dimension}
     })()
-
-    // console.warn("Normal:", JSON.stringify(points.slice(index).map(value => value.pos)))
-    // console.warn("Smooth:", JSON.stringify(smoothPath(points.slice(index), 20)))
 
     // Verifica se é um Death Path com Reaper
     if(apiConfig.get(player, "pathType") % 2 != 0){

@@ -20,6 +20,11 @@
     },
 
     // Gravestone Key
+    "item.gravestone_death_path:gravestone_key.teleporting": {
+      "category": "item",
+      "sounds": [ { "name": "sounds/gravestone_death_path/teleporting" } ],
+      "subtitle": "subtitles.item.gravestone_death_path:gravestone_key.teleporting"
+    },
     "item.gravestone_death_path:gravestone_key.teleport": {
       "category": "item",
       "max_distance": 16,
@@ -27,7 +32,15 @@
       "sounds": [
         { "name": "sounds/mob/endermen/portal", "is3D": false },
         { "name": "sounds/mob/endermen/portal2", "is3D": false }
-      ]
+      ],
+      "subtitle": "subtitles.item.gravestone_death_path:gravestone_key.teleport"
+    },
+    "item.gravestone_death_path:gravestone_key.tp.craft": {
+      "category": "item",
+      "max_distance": 8,
+      "min_distance": 0,
+      "sounds": [ { "name" : "sounds/random/anvil_use", "volume" : 0.60 } ],
+      "subtitle": "subtitles.item.gravestone_death_path:gravestone_key.tp.craft"
     },
 
     // Ghost
@@ -76,6 +89,13 @@
     },
 
     // Warnings
+    "warn.ender_addon_pack:forged": {
+      "category": "warn",
+      "max_distance": 8,
+      "min_distance": 0,
+      "sounds": [ { "name" : "sounds/random/anvil_use", "volume" : 0.60, "is3D": false } ],
+      "subtitle": "subtitles.warn.ender_addon_pack:forged"
+    },
     "warn.ender_addon_pack:levelup": {
       "category": "warn",
       "max_distance": 8,

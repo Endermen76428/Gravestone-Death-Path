@@ -9,7 +9,6 @@ export function showConfigPanel(player) {
         .title("ui.gravestone_death_path:config.title")
         .toggle("ui.gravestone_death_path:config.drop_gravestone", { defaultValue: config.dropGrave })
         .dropdown("ui.gravestone_death_path:config.path_type", deathPathTypes, { defaultValueIndex: config.pathType })
-        .slider("ui.gravestone_death_path:config.path_check", 10, 150, { valueStep: 10, defaultValue: config.pathCheck, tooltip: "ui.gravestone_death_path:config.path_check.tooltip" })
         .show(player).then(({ canceled, formValues }) => {
         if (canceled || formValues == undefined)
             return;
@@ -28,13 +27,17 @@ export function showConfigAdminPanel(player) {
     const skipRespawn = world.gameRules.doImmediateRespawn;
     new ModalFormData()
         .title("ui.gravestone_death_path:config.admin.title")
-        .toggle("ui.gravestone_death_path:config.admin.allow_teleport", { defaultValue: config.teleport, tooltip: "ui.gravestone_death_path:config.admin.allow_teleport.tip" })
-        .toggle("ui.gravestone_death_path:config.admin.need_key_to_open", { defaultValue: config.needKey, tooltip: "ui.gravestone_death_path:config.admin.need_key_to_open.tip" })
         .toggle("ui.gravestone_death_path:config.admin.skip_respawn_screen", { defaultValue: skipRespawn })
+        .toggle("ui.gravestone_death_path:config.admin.allow_teleport", { defaultValue: config.teleport, tooltip: "ui.gravestone_death_path:config.admin.allow_teleport.tip" })
+        .toggle("ui.gravestone_death_path:config.admin.need_owner", { defaultValue: config.owner, tooltip: "ui.gravestone_death_path:config.admin.need_owner.tip" })
+        .toggle("ui.gravestone_death_path:config.admin.need_key_to_open", { defaultValue: config.needKey, tooltip: "ui.gravestone_death_path:config.admin.need_key_to_open.tip" })
+        .toggle("ui.gravestone_death_path:config.admin.disable_path", { defaultValue: config.path, tooltip: "ui.gravestone_death_path:config.admin.disable_path.tip" })
+        .slider({ translate: "ui.gravestone_death_path:config.path_slice" }, 10, 150, { valueStep: 10, defaultValue: config.slice, tooltip: "ui.gravestone_death_path:config.path_slice.tip" })
+        .slider({ translate: "ui.gravestone_death_path:config.xp" }, 0, 100, { valueStep: 5, defaultValue: config.xp, tooltip: "ui.gravestone_death_path:config.xp.tip" })
         .show(player).then(({ canceled, formValues }) => {
         if (canceled || formValues == undefined)
             return;
-        world.gameRules.doImmediateRespawn = (r => typeof r != "boolean" ? false : r)(formValues[formValues.length - 1]);
+        world.gameRules.doImmediateRespawn = (r => typeof r != "boolean" ? false : r)(formValues[0]);
         apiConfigAdmin.update(formValues);
         world.sendMessage({ translate: "ui.warn.gravestone_death_path:config.admin.saved", with: [player.nameTag] });
         const players = world.getAllPlayers();

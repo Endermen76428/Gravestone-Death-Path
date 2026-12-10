@@ -132,10 +132,10 @@ tile.gravestone_death_path:gravestone_end_zombie_pigman.name=Lápide do End com 
 tile.gravestone_death_path:gravestone_nether_zombie_pigman.name=Lápide do Nether com Cabeça de Piglin Zumbie
 
 ### Warn
-block.warn.gravestone_death_path:gravestone.collect.other_owner=§cEssa lápide não é sua, não é possivel abrí-la.
+block.warn.gravestone_death_path:gravestone.collect.other_owner=§cEssa Lápide não é sua, não é possivel abrí-la.
 block.warn.gravestone_death_path:gravestone.already_collected=Essa Lápide já foi celetada!
 block.warn.gravestone_death_path:collect.key.need_key=§cVocê precisa de uma Chave para abrir essa gravestone.
-block.warn.gravestone_death_path:collect.key.other_gravestone=§cEssa chave não pertence a essa Gravestone!
+block.warn.gravestone_death_path:collect.key.other_gravestone=§cEssa chave não pertence a essa Lápide!
 ## #endregion
 
 ## --------------------------------
@@ -187,13 +187,22 @@ gravestone_death_path:itemGroup.name.gravestones_nether=Lápides do Nether
 gravestone_death_path:itemGroup.name.gravestones_end=Lápides do Fim
 ## #endregion
 
+## --------------------------------------------------
+## #region Sound
+## --------------------------------------------------
+
+subtitles.item.gravestone_death_path:gravestone_key.tp.craft=Chave Teleporte Forjada
+subtitles.item.gravestone_death_path:gravestone_key.teleporting=Teletranspote de Lápide
+subtitles.item.gravestone_death_path:gravestone_key.teleport=Teleporte de Lápide
+## #endregion
+
 ## --------------------------------
 ## #region UI
 ## --------------------------------
 
 ## Config
 ui.gravestone_death_path:config.title=Configurações
-ui.gravestone_death_path:config.drop_gravestone=Soltar Gravestone ao coletar
+ui.gravestone_death_path:config.drop_gravestone=Soltar Lápide ao coletar
 ui.gravestone_death_path:config.path_type=Tipo do Death Path
 ui.gravestone_death_path:config.path_type.random_flame=Chama aleatório
 ui.gravestone_death_path:config.path_type.random_flame_reaper=Chama aleatório com Ceifador
@@ -206,11 +215,19 @@ ui.warn.gravestone_death_path:config.saved=Configurações Salvas
 
 ## Config Admin
 ui.gravestone_death_path:config.admin.title=Admin Configurações
+ui.gravestone_death_path:config.admin.skip_respawn_screen=Pular a tela de renascimento
 ui.gravestone_death_path:config.admin.allow_teleport=Permitir teleporte
 ui.gravestone_death_path:config.admin.allow_teleport.tip=Se ativo, permite usar e criar uma Chave Encantada para teleportar para o local da morte
-ui.gravestone_death_path:config.admin.need_key_to_open=Precisa da chave para abrir a Gravestone
-ui.gravestone_death_path:config.admin.need_key_to_open.tip=Se ativo, novas lápides serão indestrutiveis e somente podem ser abertas com a chave correspondente
-ui.gravestone_death_path:config.admin.skip_respawn_screen=Pular a tela de renascimento
+ui.gravestone_death_path:config.admin.need_key_to_open=Precisa da chave
+ui.gravestone_death_path:config.admin.need_key_to_open.tip=Você só pode abrir uma Lápide com a chave correspondente
+ui.gravestone_death_path:config.admin.need_owner=Somente dono da Lápide
+ui.gravestone_death_path:config.admin.need_owner.tip=Somente o dono da Lápide pode abri-la.\nSe desativado, qualquer um pode pegar os itens.\nIsso desativa automaticamente a opção "Precisa da chave"
+ui.gravestone_death_path:config.admin.disable_path=Desativar Rastreamento de Caminho
+ui.gravestone_death_path:config.admin.disable_path.tip=Desativa o rastremanto de todos os jogadores, ao morrer somente receberão a chave e a localização da morte
+ui.gravestone_death_path:config.path_slice=Corte de Caminho
+ui.gravestone_death_path:config.path_slice.tip=Ao passar por um mesmo lugar varias vezes o caminho registrado será cortado, o número indica a quantia de pontos anterios que serão analisados para o corte
+ui.gravestone_death_path:config.xp=Xp Guardado
+ui.gravestone_death_path:config.xp.tip=Porcentagem de XP que será guardado na Lápide
 
 ui.warn.gravestone_death_path:config.admin.saved=<System> §e%1§r Mudou as Configurações de Administrador das Lápides.
 
